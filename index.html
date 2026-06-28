@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thay Xatspace 2026</title>
+    
+    <!-- Tipografía Pixel Art retro muy legible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    
+    <!-- Iconos de FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLES Y COLORES (Estilo Pixel Pastel)
+           ========================================================================== */
+        :root {
+            /* Colores de fondo (Degradado - Tonos Lila y Morado) */
+            --bg-lila-claro: #e6e0f8;
+            --bg-lila: #dcd0ff;
+            --bg-morado-pastel: #e0b0ff;
+            
+            /* Colores de la interfaz retro */
+            --border-color: #7b5993; /* Morado oscuro para los bordes duros */
+            --grid-color: rgba(123, 89, 147, 0.25);
+            
+            /* Colores de las ventanas */
+            --win-header-green: #d1c4e9; /* Reutilizando clase pero con color lila */
+            --win-header-pink: #e1bee7; /* Lila rosado */
+            --win-header-blue: #b39ddb; /* Morado suave */
+            --win-header-yellow: #f3e5f5; /* Lila muy clarito */
+            --win-bg: #ffffff;
+            
+            /* Sombras en bloque retro */
+            --retro-shadow: 6px 6px 0px rgba(123, 89, 147, 0.4);
+            --retro-shadow-hover: 8px 8px 0px rgba(123, 89, 147, 0.6);
+            --retro-shadow-solid: 4px 4px 0px var(--border-color);
+        }
+
+        /* BARRA INFERIOR TIPO NAVEGADOR */
+        .bottom-task-bar {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            height: 35px;
+            background: var(--win-header-green);
+            border-top: 4px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 -4px 0px rgba(123, 89, 147, 0.2);
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        .status-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+        }
+        .status-dot.online { background: #81c784; } /* Verde */
+        .status-dot.offline { background: #e57373; } /* Rojo */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'VT323', monospace; /* Fuente Pixel */
+            cursor: default;
+        }
+
+        body {
+            /* Degradado de fondo */
+            background: linear-gradient(180deg, var(--bg-lila-claro) 0%, var(--bg-lila) 50%, var(--bg-morado-pastel) 100%);
+            background-attachment: fixed;
+            color: var(--border-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        /* La cuadrícula estilo cuaderno/graph paper */
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 2px, transparent 2px),
+                linear-gradient(90deg, var(--grid-color) 2px, transparent 2px);
+            background-size: 40px 40px; /* Tamaño de los cuadritos */
+            z-index: -3; /* Se movió más atrás para dar espacio a estrellas y nubes */
+        }
+
+        /* Marco principal que envuelve todo (como el de la imagen) */
+        .os-frame {
+            position: relative;
+            max-width: 980px; /* Reducido para mantener proporciones en resoluciones altas */
+            min-height: calc(100vh - 65px - 60px); /* Ajuste de altura considerando el padding y margin */
+            margin: 0 auto 50px auto; /* Margin bottom para separar de la barra inferior */
+            margin-top: 65px; /* ESPACIO PARA EL BANNER SUPERIOR */
+            border: 4px solid var(--border-color);
+            background: transparent;
+            display: flex;
+            /* Se ha removido overflow: hidden para permitir que el título flote sobre el marco */
+        }
+
+        /* ==========================================================================
+           2. BARRA LATERAL (ICONOS DEL ESCRITORIO)
+           ========================================================================== */
+        .sidebar {
+            width: 140px;
+            border-right: 4px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 170px 15px 20px 15px; /* +150px de margen superior para bajar los botones */
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(2px);
+            z-index: 10;
+        }
+
+        .sidebar .retro-btn {
+            width: 100%;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 1.1rem;
+        }
+
+        /* ==========================================================================
+           3. ÁREA DE VENTANAS (DESKTOP)
+           ========================================================================== */
+        .desktop-area {
+            flex: 1;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Estilo base para las ventanas */
+        .retro-window {
+            position: absolute;
+            background: var(--win-bg);
+            border: 4px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--retro-shadow);
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        
+        .retro-window:active {
+            box-shadow: var(--retro-shadow-hover);
+        }
+
+        /* Cabecera de la ventana (Arrastrable) */
+        .window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 15px;
+            border-bottom: 4px solid var(--border-color);
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: grab; /* Indica que se puede arrastrar */
+        }
+        
+        .window-header:active {
+            cursor: grabbing;
+        }
+
+        /* Botoncitos de la ventana (los 3 círculos) */
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+        .circle {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            background: var(--win-bg);
+        }
+        .circle:nth-child(1) { background: #e1bee7; } /* Lila rosado */
+        .circle:nth-child(2) { background: #d1c4e9; } /* Lila */
+        .circle:nth-child(3) { background: #b39ddb; } /* Morado */
+
+        /* Contenido interno de la ventana */
+        .window-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Colores específicos de las cabeceras */
+        .header-pink { background-color: var(--win-header-pink); }
+        .header-green { background-color: var(--win-header-green); }
+        .header-blue { background-color: var(--win-header-blue); }
+        .header-yellow { background-color: var(--win-header-yellow); }
+
+        /* ==========================================================================
+           4. CONTENIDO ESPECÍFICO DE LAS VENTANAS
+           ========================================================================== */
+        
+        /* Ventana 1: Perfil */
+        #win-profile { top: 30px; left: 30px; width: 324px; } /* Tamaño y espaciado ajustado (-10%) */
+        .profile-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .profile-img {
+            width: 90px; /* Ajuste proporcional a la ventana */
+            height: 90px;
+            border: 3px solid var(--border-color);
+            border-radius: 15px; /* Ligeramente redondeado */
+            object-fit: cover;
+            box-shadow: var(--retro-shadow-solid);
+        }
+        .profile-text h1 { font-size: 2rem; margin-bottom: 5px; }
+        .social-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Ventana 2: About Me */
+        #win-about { top: 140px; left: 390px; width: 342px; } /* Tamaño y espaciado ajustado (-10%) */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .retro-tag {
+            background: var(--bg-lila-claro);
+            border: 2px solid var(--border-color);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 2px 2px 0px var(--border-color);
+        }
+        .retro-tag.skill { background: var(--win-header-blue); color: white; }
+
+        /* Ventana 3: Video de YouTube */
+        #win-video { top: 246px; left: 55px; width: 324px; } /* Tamaño y espaciado ajustado (-10%) */
+        .video-wrapper {
+            border: 4px solid var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: var(--retro-shadow-solid);
+            background: #000;
+            position: relative;
+            padding-bottom: 56.25%; /* Ratio 16:9 */
+            height: 0;
+        }
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+        
+        /* Botones retro */
+        .retro-btn {
+            background: var(--win-header-blue);
+            border: 3px solid var(--border-color);
+            padding: 8px 20px;
+            font-size: 1.2rem;
+            color: var(--border-color);
+            font-weight: bold;
+            border-radius: 5px;
+            box-shadow: 3px 3px 0px var(--border-color);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .retro-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0px 0px 0px var(--border-color);
+        }
+
+        /* ==========================================================================
+           EFECTOS DE IMAGEN ABOUT (Float & Text Shine Hover)
+           ========================================================================== */
+        .floating-container {
+            text-align: center;
+            animation: softFloat 3.5s ease-in-out infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes softFloat {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .shine-wrapper {
+            position: relative;
+            display: inline-block;
+            overflow: hidden;
+            border-radius: 5px;
+            --shine-mask-img: none;
+        }
+
+        .shine-wrapper img {
+            display: block;
+            max-width: 100%;
+            height: auto; /* Garantiza perfecta adaptación en móviles Android/iOS */
+        }
+
+        /* Capa de destello blanco que pasa por encima — enmascarada con la PROPIA imagen */
+        .shine-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(115deg,
+                rgba(255,255,255,0) 35%,
+                rgba(255,255,255,0.85) 50%,
+                rgba(255,255,255,0) 65%);
+            background-size: 250% 250%;
+            background-position: 150% 50%;
+            transition: background-position 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            pointer-events: none; /* Evita que bloquee toques o clics */
+
+            -webkit-mask-image: var(--shine-mask-img);
+            mask-image: var(--shine-mask-img);
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+            -webkit-mask-position: center;
+            mask-position: center;
+        }
+
+        .shine-wrapper:hover::after,
+        .shine-wrapper:active::after {
+            background-position: -50% 50%;
+        }
+
+        /* ==========================================================================
+           5b. TÍTULO FLOTANTE ABOUT ME — OBLIGATORIO Y ESTRICTO
+           ========================================================================== */
+        .about-title-floating{
+            position:absolute;
+            top:-60px;
+            left:-55px;
+            width:250px;
+            height:auto;
+            z-index:999;
+            pointer-events:none;
+            animation:softFloat 3.5s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+           ESTRELLAS REALISTAS DE FONDO (SHINE REALISTA)
+           ========================================================================== */
+        .realistic-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.9),
+                        0 0 20px 5px rgba(230, 224, 248, 0.7);
+            z-index: -2;
+            opacity: 0;
+            pointer-events: none;
+            animation: starFade linear infinite;
+        }
+
+        .realistic-star::before, .realistic-star::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+
+        .realistic-star::before { width: 24px; height: 1px; }
+        .realistic-star::after { width: 1px; height: 24px; }
+
+        @keyframes starFade {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* ==========================================================================
+           NUBES EN MOVIMIENTO (SVG PUROS)
+           ========================================================================== */
+        .clouds-container {
+            position: fixed;
+            bottom: 35px;
+            left: 0;
+            width: 100vw;
+            height: 300px;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            animation: floatCloud linear infinite;
+        }
+
+        .cloud-1 { width: 300px; height: auto; bottom: 10px; animation-duration: 60s; transform: scale(0.8); opacity: 0.8; }
+        .cloud-2 { width: 250px; height: auto; bottom: 80px; animation-duration: 80s; animation-delay: -30s; transform: scale(1.2); opacity: 0.5; }
+        .cloud-3 { width: 350px; height: auto; bottom: 40px; animation-duration: 90s; animation-delay: -60s; transform: scale(1); opacity: 0.6; }
+
+        @keyframes floatCloud {
+            from { left: 100vw; }
+            to { left: -400px; }
+        }
+
+        /* ==========================================================================
+           6. RESPONSIVE DESIGN (Móviles)
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .os-frame {
+                flex-direction: column;
+                margin: 10px;
+                border-width: 2px;
+                margin-top: 65px; 
+                margin-bottom: 50px; 
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-around;
+                flex-wrap: wrap;
+                border-right: none;
+                border-bottom: 4px solid var(--border-color);
+                padding: 10px;
+            }
+            .sidebar .retro-btn {
+                width: auto;
+                padding: 5px 10px;
+                font-size: 1rem;
+            }
+            
+            .desktop-area {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+                padding: 20px 10px;
+            }
+            
+            .retro-window {
+                position: relative !important; 
+                top: auto !important;
+                left: auto !important;
+                width: 100% !important;
+                max-width: 380px;
+            }
+            .window-header { cursor: default; }
+
+            /* En móvil, el título se reincorpora a la columna relativa de forma limpia */
+            .about-title-floating {
+                position: relative !important;
+                top: auto !important;
+                left: auto !important;
+                width: 220px;
+                max-width: 70%;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA NAVEGADOR INFERIOR -->
+    <div class="bottom-task-bar">
+        <div></div>
+        <div>
+            <span id="real-time-date">Loading date...</span> | <span id="real-time-clock">00:00:00</span>
+        </div>
+    </div>
+
+    <!-- Cuadrícula de fondo -->
+    <div class="grid-bg"></div>
+
+    <!-- Nubes en movimiento (Situadas al fondo - SVG Real) -->
+    <div class="clouds-container">
+        <!-- Nube 1 -->
+        <svg class="cloud cloud-1" viewBox="0 102 488 311" xmlns="http://www.w3.org/2000/svg">
+            <path fill="rgba(255, 255, 255, 0.45)" d="M400 224c-5.7 0-11.3 .6-16.7 1.8C372.4 153.2 305.2 102.5 226.7 102.5 137.1 102.5 63.2 173 58.5 261.5 25.5 270.1 1 300.3 1 336c0 42.5 34.5 77 77 77h322c48.6 0 88-39.4 88-88 0-54.6-39.4-98-88-98z"/>
+        </svg>
+        <!-- Nube 2 -->
+        <svg class="cloud cloud-2" viewBox="0 102 488 311" xmlns="http://www.w3.org/2000/svg">
+            <path fill="rgba(255, 255, 255, 0.45)" d="M400 224c-5.7 0-11.3 .6-16.7 1.8C372.4 153.2 305.2 102.5 226.7 102.5 137.1 102.5 63.2 173 58.5 261.5 25.5 270.1 1 300.3 1 336c0 42.5 34.5 77 77 77h322c48.6 0 88-39.4 88-88 0-54.6-39.4-98-88-98z"/>
+        </svg>
+        <!-- Nube 3 -->
+        <svg class="cloud cloud-3" viewBox="0 102 488 311" xmlns="http://www.w3.org/2000/svg">
+            <path fill="rgba(255, 255, 255, 0.45)" d="M400 224c-5.7 0-11.3 .6-16.7 1.8C372.4 153.2 305.2 102.5 226.7 102.5 137.1 102.5 63.2 173 58.5 261.5 25.5 270.1 1 300.3 1 336c0 42.5 34.5 77 77 77h322c48.6 0 88-39.4 88-88 0-54.6-39.4-98-88-98z"/>
+        </svg>
+    </div>
+
+    <!-- Contenedor Principal (El "Monitor") -->
+    <div class="os-frame">
+        
+        <!-- Banner flotante -->
+        <div class="floating-container about-title-floating" id="about-title-floating">
+            <div class="shine-wrapper" style="--shine-mask-img: url('https://xatimg.com/image/ekFzNLnbedra.png');">
+                <img src="https://xatimg.com/image/ekFzNLnbedra.png" alt="About Me Title">
+            </div>
+        </div>
+
+        <!-- BARRA LATERAL (Botones) -->
+        <div class="sidebar">
+            <button class="retro-btn" onclick="traerAlFrente('win-profile')">PROFILE</button>
+            <button class="retro-btn" onclick="traerAlFrente('win-about')">ABOUT</button>
+            <button class="retro-btn" onclick="traerAlFrente('win-video')">VIDEO</button>
+        </div>
+
+        <!-- ESCRITORIO (Ventanas) -->
+        <div class="desktop-area">
+            
+            <!-- VENTANA 1: PERFIL -->
+            <div class="retro-window drag-window" id="win-profile" style="z-index: 1;">
+                <div class="window-header header-green">
+                    <span>PROFILE.EXE</span>
+                    <div class="window-controls">
+                        <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <div class="profile-container">
+                        <!-- 📷 EDITAR: Foto de Perfil -->
+                        <img src="https://xatimg.com/image/DPNSl8LBF5Ts.jpg" alt="Profile Picture" class="profile-img">
+                        <div class="profile-text">
+                            <h1>THAY</h1>
+                            <div class="status-container">
+                                <div class="status-dot offline" id="status-dot"></div>
+                                <span id="status-text">Loading...</span>
+                            </div>
+                            <p>Xat user Info Here.</p>
+                        </div>
+                    </div>
+                    <div class="social-buttons">
+                        <button class="retro-btn"><i class="fab fa-twitter"></i></button>
+                        <button class="retro-btn"><i class="fab fa-instagram"></i></button>
+                        <button class="retro-btn"><i class="fab fa-twitch"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VENTANA 2: ABOUT ME -->
+            <div class="retro-window drag-window" id="win-about" style="z-index: 2;">
+                <div class="window-header header-pink">
+                    <span>ABOUT_ME.TXT</span>
+                    <div class="window-controls">
+                        <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <p id="about-p1"></p>
+                    <p id="about-p2"></p>
+                </div>
+            </div>
+
+            <!-- VENTANA 3: VIDEO (YOUTUBE) -->
+            <div class="retro-window drag-window" id="win-video" style="z-index: 3;">
+                <div class="window-header header-blue">
+                    <span>YOUTUBE PLAYER</span>
+                    <div class="window-controls">
+                        <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+                    </div>
+                </div>
+                <div class="window-content">
+                    <div class="video-wrapper">
+                        <!-- 📺 EDITAR: Reemplaza el src con tu enlace de YouTube Embed -->
+                        <iframe 
+                            src="https://www.youtube.com/embed/k7tGP-vidwc?autoplay=0&controls=1&showinfo=0&rel=0" 
+                            title="YouTube video player" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER CON FIRMA -->
+    <footer style="text-align: center; padding: 10px 20px 60px 20px; font-weight: bold; font-size: 1.2rem; letter-spacing: 1px;">
+        ©2026 Eam96 Xatspace Design
+    </footer>
+
+    <!-- ==========================================================================
+         JAVASCRIPT (LÓGICA PARA ARRASTRAR VENTANAS)
+         ========================================================================== -->
+    <script>
+        // Variable para controlar qué ventana está encima de las demás (z-index)
+        let zIndexTop = 10;
+
+        // Función para traer una ventana al frente cuando se le hace clic
+        function traerAlFrente(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                zIndexTop++;
+                el.style.zIndex = zIndexTop;
+                el.style.display = 'flex';
+            }
+        }
+
+        // Hacer que todas las ventanas con la clase 'drag-window' se puedan arrastrar
+        const ventanas = document.querySelectorAll('.drag-window');
+        
+        ventanas.forEach(ventana => {
+            // Al hacer clic en cualquier parte de la ventana, traer al frente
+            ventana.addEventListener('mousedown', () => traerAlFrente(ventana.id));
+            
+            // Lógica de arrastre
+            const cabecera = ventana.querySelector('.window-header');
+            
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            
+            if (cabecera) {
+                // Solo se arrastra desde la cabecera
+                cabecera.onmousedown = arrastrarMouseDown;
+            } else {
+                // O desde toda la ventana si no hay cabecera (por seguridad)
+                ventana.onmousedown = arrastrarMouseDown;
+            }
+
+            function arrastrarMouseDown(e) {
+                // Evitar arrastre en pantallas pequeñas (móviles) donde las ventanas están apiladas
+                if(window.innerWidth <= 900) return;
+
+                e = e || window.event;
+                e.preventDefault();
+                // Obtener posición inicial del cursor
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                
+                document.onmouseup = cerrarArrastre;
+                document.onmousemove = arrastrarElemento;
+            }
+
+            function arrastrarElemento(e) {
+                e = e || window.event;
+                e.preventDefault();
+                // Calcular nueva posición
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                
+                // Aplicar nueva posición
+                ventana.style.top = (ventana.offsetTop - pos2) + "px";
+                ventana.style.left = (ventana.offsetLeft - pos1) + "px";
+            }
+
+            function cerrarArrastre() {
+                // Soltar la ventana
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        });
+
+        // ==========================================================================
+        // LÓGICA DEL RELOJ Y CALENDARIO EN TIEMPO REAL
+        // ==========================================================================
+        function actualizarReloj() {
+            const ahora = new Date();
+            
+            // Formato de hora (ej: 11:45:27 AM)
+            const horaStr = ahora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const clockEl = document.getElementById('real-time-clock');
+            if(clockEl) clockEl.textContent = horaStr;
+            
+            // Formato de fecha en inglés (ej: Friday, June 26, 2026)
+            const fechaStr = ahora.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const dateEl = document.getElementById('real-time-date');
+            if(dateEl) dateEl.textContent = fechaStr;
+        }
+        
+        // Actualizar cada segundo (1000 ms) y ejecutar una vez al cargar
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        // ==========================================================================
+        // LÓGICA DE ESTADO ONLINE API
+        // ==========================================================================
+        async function verificarEstadoOnline() {
+            try {
+                const response = await fetch('https://illuxat.com/api/online/thay');
+                const text = await response.text();
+                
+                const dot = document.getElementById('status-dot');
+                const label = document.getElementById('status-text');
+                
+                // Si el texto devuelto indica que está online
+                if (text.toLowerCase().includes('online')) {
+                    dot.className = 'status-dot online';
+                    label.textContent = 'ONLINE';
+                    label.style.color = '#4CAF50'; // Verde
+                } else {
+                    dot.className = 'status-dot offline';
+                    label.textContent = 'OFFLINE';
+                    label.style.color = '#F44336'; // Rojo
+                }
+            } catch (error) {
+                console.error("Error obteniendo el estado online:", error);
+                document.getElementById('status-text').textContent = 'OFFLINE';
+                document.getElementById('status-dot').className = 'status-dot offline';
+            }
+        }
+        
+        verificarEstadoOnline();
+        setInterval(verificarEstadoOnline, 60000); // Verificar cada 60 segundos
+
+        // ==========================================================================
+        // LÓGICA DE EFECTO MÁQUINA DE ESCRIBIR (ABOUT ME)
+        // ==========================================================================
+        const text1 = "I used to think that to be loved, I had to be lively. I thought I needed to present a version of myself that was already healed, whole, and put together. But Christ’s love doesn't wait for the resurrection to begin loving us. His love is the force that causes the resurrection.";
+        const text2 = "He found me in my deepest winters, wrapped in the numbing shroud of my own failures, hurts, and anxieties. I was spiritually breathless. I couldn't reach up to Him, so He reached down to me. He didn’t shout commands from afar for me to \"wake up.\" Instead, He sat in the darkness with me, and with a gentleness that defies human logic, He loved me until my heart remembered how to beat.";
+        
+        const p1 = document.getElementById('about-p1');
+        const p2 = document.getElementById('about-p2');
+        
+        let i = 0;
+        let j = 0;
+        const typingSpeed = 25; // Velocidad medio/rápida en milisegundos (ajusta si quieres más lento o rápido)
+
+        function typeWriter1() {
+            if (i < text1.length) {
+                p1.innerHTML += text1.charAt(i);
+                i++;
+                setTimeout(typeWriter1, typingSpeed);
+            } else {
+                setTimeout(typeWriter2, 300); // Pequeña pausa antes de escribir el segundo párrafo
+            }
+        }
+
+        function typeWriter2() {
+            if (j < text2.length) {
+                p2.innerHTML += text2.charAt(j);
+                j++;
+                setTimeout(typeWriter2, typingSpeed);
+            }
+        }
+
+        // Iniciar el efecto un poco después de cargar la página (800ms de retraso)
+        setTimeout(typeWriter1, 800);
+
+        // ==========================================================================
+        // LÓGICA DE ESTRELLAS REALISTAS (Glow Effect)
+        // ==========================================================================
+        function createRealisticStars() {
+            const numStars = 25; // Cantidad de estrellas en pantalla
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.top = '0';
+            container.style.left = '0';
+            container.style.width = '100vw';
+            container.style.height = '100vh';
+            container.style.zIndex = '-2'; // Detrás del marco y las nubes, encima de la cuadrícula
+            container.style.pointerEvents = 'none'; // No interfieren con los clicks
+            
+            for (let i = 0; i < numStars; i++) {
+                const star = document.createElement('div');
+                star.className = 'realistic-star';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                
+                // Animación y comportamiento aleatorio
+                star.style.animationDuration = (Math.random() * 3 + 3) + 's'; 
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                
+                // Escalar de forma aleatoria estática para darle variedad de tamaños
+                const scale = Math.random() * 0.6 + 0.4;
+                star.style.transform = `scale(${scale})`;
+                
+                container.appendChild(star);
+            }
+            document.body.appendChild(container);
+        }
+        
+        createRealisticStars();
+    </script>
+</body>
+</html>
