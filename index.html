@@ -369,7 +369,7 @@
         }
 
         /* ==========================================================================
-           ESTRELLAS REALISTAS DE FONDO (SHINE REALISTA)
+           ESTRELLAS REALISTAS DE FONDO (SHINE REALISTA WEB PRINCIPAL)
            ========================================================================== */
         .realistic-star {
             position: absolute;
@@ -484,9 +484,194 @@
                 margin: 0 auto;
             }
         }
+
+        /* ==========================================================================
+           7. LOBBY ANIMATIONS
+           ========================================================================== */
+        #welcome-lobby {
+            overflow: hidden;
+        }
+
+        #lobby-box {
+            position: relative;
+            width: auto;
+            min-width: 320px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--win-bg);
+            border: 4px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--retro-shadow), 0 0 40px rgba(255, 255, 255, 0.4);
+            animation: kawaiiFloat 6s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        /* Máscara de brillo en el borde (Shine effect - se conserva para el glint del borde) */
+        .lobby-border-shine {
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border-radius: 10px;
+            border: 4px solid transparent;
+            background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.9) 50%, transparent 80%) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            background-size: 200% 100%;
+            animation: borderShine 4s linear infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .lobby-gif {
+            width: 240px;
+            height: auto;
+            border-radius: 12px;
+            border: 3px solid var(--border-color);
+            margin-bottom: 30px;
+            box-shadow: var(--retro-shadow-solid), 0 0 20px rgba(255, 255, 255, 0.6);
+            display: block;
+        }
+
+        .lobby-gif-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        #lobby-enter-btn {
+            width: 100%;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            animation: pulseEnter 3s infinite ease-in-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        #lobby-enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 6px 6px 0px var(--border-color), 0 0 20px rgba(255,255,255,0.8);
+            background: var(--win-header-pink);
+        }
+
+        /* Brillo que cruza el botón */
+        #lobby-enter-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
+            transform: skewX(-20deg);
+            animation: buttonShineSweep 3.5s infinite 1s;
+        }
+
+        @keyframes kawaiiFloat {
+            0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+            33%  { transform: translate(3px, -12px) rotate(1.5deg) scale(1.01); }
+            66%  { transform: translate(-3px, 6px) rotate(-1deg) scale(0.995); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+
+        @keyframes pulseEnter {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes borderShine {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+
+        @keyframes buttonShineSweep {
+            0%, 50% { left: -100%; }
+            70%, 100% { left: 200%; }
+        }
+
+        /* ==========================================================================
+           8. TEDDY BEAR DECORATIVO
+           ========================================================================== */
+        .teddy-container {
+            position: fixed;
+            bottom: 50px; /* 35px de la barra de tareas + 15px de margen */
+            right: 35px;
+            z-index: 0; /* Detrás de las ventanas (z-index 1+), frente al fondo (-1) */
+            pointer-events: none; /* No interfiere con clics, botones ni ventanas */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .teddy-img {
+            height: 200px;
+            width: auto;
+            animation: teddyFloat 6s ease-in-out infinite;
+            transform-origin: bottom center;
+            z-index: 1; /* Por encima de su propia sombra */
+        }
+
+        .teddy-shadow {
+            width: 120px;
+            height: 14px;
+            background: rgba(123, 89, 147, 0.4); /* Color base de los bordes con opacidad */
+            border-radius: 50%;
+            filter: blur(4px);
+            margin-top: -8px; /* Acerca la sombra a la base del teddy */
+            animation: shadowPulse 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        /* Flotación, respiración y leve balanceo combinados */
+        @keyframes teddyFloat {
+            0% { transform: translateY(0px) rotate(0deg) scale(0.99); }
+            50% { transform: translateY(-10px) rotate(1deg) scale(1.01); }
+            100% { transform: translateY(0px) rotate(0deg) scale(0.99); }
+        }
+
+        /* Contracción y atenuación coordinada con la altura de la flotación */
+        @keyframes shadowPulse {
+            0% { transform: scale(1); opacity: 0.25; }
+            50% { transform: scale(0.85); opacity: 0.15; }
+            100% { transform: scale(1); opacity: 0.25; }
+        }
+
+        /* Responsive para el Teddy */
+        @media (max-width: 900px) {
+            .teddy-container {
+                bottom: 60px; /* Un poco más de margen en móviles para evitar el UI */
+                right: 20px;
+            }
+            .teddy-img {
+                height: 160px; /* Más pequeño en pantallas móviles */
+            }
+            .teddy-shadow {
+                width: 90px;
+                height: 10px;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- PANTALLA DE ACCESO (LOBBY) -->
+    <div id="welcome-lobby" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(180deg, var(--bg-lila-claro) 0%, var(--bg-lila) 50%, var(--bg-morado-pastel) 100%); z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease;">
+        <div class="grid-bg" style="z-index: -1;"></div>
+        
+        <!-- RECUADRO FLOTANTE -->
+        <div id="lobby-box">
+            <div class="lobby-border-shine"></div>
+            <div class="lobby-gif-wrapper">
+                <img src="https://i.imgur.com/Tjfe6Ix.gif" alt="Welcome GIF" class="lobby-gif">
+            </div>
+            <button id="lobby-enter-btn" class="retro-btn" onclick="enterSite()">ENTER</button>
+        </div>
+    </div>
+
+    <!-- TEDDY BEAR DECORATIVO -->
+    <div class="teddy-container">
+        <img src="https://i.imgur.com/xDSfqCf.png" alt="Decorative Teddy" class="teddy-img">
+        <div class="teddy-shadow"></div>
+    </div>
 
     <!-- BARRA NAVEGADOR INFERIOR -->
     <div class="bottom-task-bar">
@@ -527,16 +712,16 @@
 
         <!-- BARRA LATERAL (Botones) -->
         <div class="sidebar">
-            <button class="retro-btn" onclick="traerAlFrente('win-profile')">PROFILE</button>
-            <button class="retro-btn" onclick="traerAlFrente('win-about')">ABOUT</button>
-            <button class="retro-btn" onclick="traerAlFrente('win-video')">VIDEO</button>
+            <button class="retro-btn" onclick="toggleVentana('win-profile')">PROFILE</button>
+            <button class="retro-btn" onclick="toggleVentana('win-about')">ABOUT</button>
+            <button class="retro-btn" onclick="toggleVentana('win-video')">VIDEO</button>
         </div>
 
         <!-- ESCRITORIO (Ventanas) -->
         <div class="desktop-area">
             
             <!-- VENTANA 1: PERFIL -->
-            <div class="retro-window drag-window" id="win-profile" style="z-index: 1;">
+            <div class="retro-window drag-window" id="win-profile" style="z-index: 1; display: none;">
                 <div class="window-header header-green">
                     <span>PROFILE.EXE</span>
                     <div class="window-controls">
@@ -557,15 +742,14 @@
                         </div>
                     </div>
                     <div class="social-buttons">
-                        <button class="retro-btn"><i class="fab fa-twitter"></i></button>
-                        <button class="retro-btn"><i class="fab fa-instagram"></i></button>
-                        <button class="retro-btn"><i class="fab fa-twitch"></i></button>
+                        <button class="retro-btn" onclick="window.open('https://twitter.com', '_blank')"><i class="fab fa-twitter"></i></button>
+                        <button class="retro-btn" onclick="window.open('https://instagram.com', '_blank')"><i class="fab fa-instagram"></i></button>
                     </div>
                 </div>
             </div>
 
             <!-- VENTANA 2: ABOUT ME -->
-            <div class="retro-window drag-window" id="win-about" style="z-index: 2;">
+            <div class="retro-window drag-window" id="win-about" style="z-index: 2; display: none;">
                 <div class="window-header header-pink">
                     <span>ABOUT_ME.TXT</span>
                     <div class="window-controls">
@@ -579,7 +763,7 @@
             </div>
 
             <!-- VENTANA 3: VIDEO (YOUTUBE) -->
-            <div class="retro-window drag-window" id="win-video" style="z-index: 3;">
+            <div class="retro-window drag-window" id="win-video" style="z-index: 3; display: none;">
                 <div class="window-header header-blue">
                     <span>YOUTUBE PLAYER</span>
                     <div class="window-controls">
@@ -608,19 +792,34 @@
     </footer>
 
     <!-- ==========================================================================
-         JAVASCRIPT (LÓGICA PARA ARRASTRAR VENTANAS)
+         JAVASCRIPT (LÓGICA PARA ARRASTRAR VENTANAS Y LOBBY)
          ========================================================================== -->
     <script>
         // Variable para controlar qué ventana está encima de las demás (z-index)
         let zIndexTop = 10;
 
-        // Función para traer una ventana al frente cuando se le hace clic
+        // Función para mostrar u ocultar una ventana (Toggle desde botones)
+        function toggleVentana(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                // Si está oculta, la mostramos y la traemos al frente
+                if (el.style.display === 'none' || el.style.display === '') {
+                    zIndexTop++;
+                    el.style.zIndex = zIndexTop;
+                    el.style.display = 'flex';
+                } else {
+                    // Si ya está visible, la ocultamos
+                    el.style.display = 'none';
+                }
+            }
+        }
+
+        // Función para traer una ventana al frente cuando se le hace clic en su interior
         function traerAlFrente(id) {
             const el = document.getElementById(id);
             if (el) {
                 zIndexTop++;
                 el.style.zIndex = zIndexTop;
-                el.style.display = 'flex';
             }
         }
 
@@ -762,43 +961,83 @@
             }
         }
 
-        // Iniciar el efecto un poco después de cargar la página (800ms de retraso)
-        setTimeout(typeWriter1, 800);
+        // ==========================================================================
+        // LÓGICA DE PANTALLA DE ACCESO (LOBBY) 
+        // ==========================================================================
+        function enterSite() {
+            const lobby = document.getElementById('welcome-lobby');
+            lobby.style.opacity = '0';
+            setTimeout(() => {
+                lobby.style.display = 'none';
+                // Iniciar el efecto de máquina de escribir solo después de entrar al sitio
+                setTimeout(typeWriter1, 400); 
+            }, 500);
+        }
 
         // ==========================================================================
-        // LÓGICA DE ESTRELLAS REALISTAS (Glow Effect)
+        // LÓGICA DE ESTRELLAS REALISTAS (Glow Effect - Modularizado)
         // ==========================================================================
-        function createRealisticStars() {
-            const numStars = 25; // Cantidad de estrellas en pantalla
+        function createRealisticStars(parentEl, positionType, zIndexVal) {
+            const numStars = 25; 
             const container = document.createElement('div');
-            container.style.position = 'fixed';
+            container.style.position = positionType;
             container.style.top = '0';
             container.style.left = '0';
             container.style.width = '100vw';
             container.style.height = '100vh';
-            container.style.zIndex = '-2'; // Detrás del marco y las nubes, encima de la cuadrícula
-            container.style.pointerEvents = 'none'; // No interfieren con los clicks
+            container.style.zIndex = zIndexVal; 
+            container.style.pointerEvents = 'none'; 
             
-            for (let i = 0; i < numStars; i++) {
+            for (let k = 0; k < numStars; k++) {
                 const star = document.createElement('div');
                 star.className = 'realistic-star';
                 star.style.left = Math.random() * 100 + 'vw';
                 star.style.top = Math.random() * 100 + 'vh';
                 
-                // Animación y comportamiento aleatorio
                 star.style.animationDuration = (Math.random() * 3 + 3) + 's'; 
                 star.style.animationDelay = (Math.random() * 5) + 's';
                 
-                // Escalar de forma aleatoria estática para darle variedad de tamaños
                 const scale = Math.random() * 0.6 + 0.4;
                 star.style.transform = `scale(${scale})`;
                 
                 container.appendChild(star);
             }
-            document.body.appendChild(container);
+            parentEl.appendChild(container);
         }
         
-        createRealisticStars();
+        // 1. Instanciamos las estrellas para el fondo de la WEB PRINCIPAL
+        createRealisticStars(document.body, 'fixed', '-2');
+        
+        // 2. Instanciamos exactamente las mismas estrellas dentro del LOBBY
+        const lobby = document.getElementById('welcome-lobby');
+        if (lobby) {
+            createRealisticStars(lobby, 'absolute', '0');
+        }
+
+        // ==========================================================================
+        // 9. PROTECCIÓN DE CÓDIGO (Bloqueo F12, Clic Derecho, Ctrl+U)
+        // ==========================================================================
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            // Bloquear F12
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+            // Bloquear Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C (Herramientas de desarrollo)
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.keyCode === 73 || e.key === 'J' || e.key === 'j' || e.keyCode === 74 || e.key === 'C' || e.key === 'c' || e.keyCode === 67)) {
+                e.preventDefault();
+                return false;
+            }
+            // Bloquear Ctrl+U / Cmd+U (Ver código fuente)
+            if (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.keyCode === 85)) {
+                e.preventDefault();
+                return false;
+            }
+        });
     </script>
 </body>
 </html>
