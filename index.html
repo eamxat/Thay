@@ -369,6 +369,27 @@
         }
 
         /* ==========================================================================
+           5c. IMAGEN CENTRAL DEL ESCRITORIO
+           ========================================================================== */
+        .desktop-center-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 380px; /* Tamaño armónico, ni muy grande ni muy pequeño */
+            max-width: 85%;
+            z-index: 0; /* Asegura que quede detrás de las ventanas */
+            pointer-events: none; /* Evita que bloquee clics del usuario */
+            animation: centerFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes centerFloat {
+            0% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-50%, calc(-50% - 12px)); }
+            100% { transform: translate(-50%, -50%); }
+        }
+
+        /* ==========================================================================
            ESTRELLAS REALISTAS DE FONDO (SHINE REALISTA WEB PRINCIPAL)
            ========================================================================== */
         .realistic-star {
@@ -720,6 +741,9 @@
         <!-- ESCRITORIO (Ventanas) -->
         <div class="desktop-area">
             
+            <!-- IMAGEN CENTRAL (LLENA EL VACÍO DEL ESCRITORIO) -->
+            <img src="https://i.imgur.com/SHMwLPn.png" alt="Desktop Center" class="desktop-center-img">
+
             <!-- VENTANA 1: PERFIL -->
             <div class="retro-window drag-window" id="win-profile" style="z-index: 1; display: none;">
                 <div class="window-header header-green">
@@ -738,7 +762,7 @@
                                 <div class="status-dot offline" id="status-dot"></div>
                                 <span id="status-text">Loading...</span>
                             </div>
-                            <p>Poderoso Deus Eterno. ♥︎</p>
+                            <p>Xat user Info Here.</p>
                         </div>
                     </div>
                     <div class="social-buttons">
